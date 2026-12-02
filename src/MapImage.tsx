@@ -69,10 +69,10 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
             if (initialUrl) {
                 map.loadImage(
                     initialUrl,
-                    (error: unknown, loadedImage: Img) => {
-                        if (error) {
+                    (error, loadedImage) => {
+                        if (error || !loadedImage) {
                             // eslint-disable-next-line no-console
-                            console.error(error);
+                            console.error(error ?? `Could not load image '${initialName}'`);
                             return;
                         }
 

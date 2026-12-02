@@ -1,11 +1,10 @@
 import React from 'react';
-import mapboxgl from 'mapbox-gl';
 
 import { Source, Layer } from './type';
 
 interface MapChildState {
     map?: mapboxgl.Map;
-    mapStyle?: mapboxgl.MapboxOptions['style'];
+    mapStyle?: mapboxgl.MapOptions['style'];
     mapContainerRef?: React.RefObject<HTMLDivElement>;
     setSource: (source: Source) => void;
     getSource: (sourceKey: string) => Source | undefined;
@@ -44,7 +43,7 @@ export const MapChildContext = React.createContext(initialMapChildState);
 
 interface SourceChildState {
     map?: mapboxgl.Map;
-    mapStyle?: mapboxgl.MapboxOptions['style'];
+    mapStyle?: mapboxgl.MapOptions['style'];
     sourceKey?: string;
     isSourceDefined: (sourceKey: string) => boolean;
     isMapDestroyed: () => boolean;

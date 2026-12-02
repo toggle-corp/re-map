@@ -36,10 +36,19 @@ function MapPopup(props: Props): ReactPortal {
     } = props;
 
     const popupRef = useRef<mapboxgl.Popup | null>(null);
+    const coordinatesRef = useRef(coordinates);
+    const onHideRef = useRef(onHide);
 
     const [initialPopupOptions] = useState(popupOptions);
     const [initialTrackPointer] = useState(trackPointer);
-    const [initialCoordinates] = useState(coordinates);
+
+    useEffect(
+        () => {
+            coordinatesRef.current = coordinates;
+            onHideRef.current = onHide;
+        },
+        [coordinates, onHide],
+    );
 
     // Create popup <div>
     const div = useMemo(
@@ -56,23 +65,35 @@ function MapPopup(props: Props): ReactPortal {
 
             const popup = new mapboxgl.Popup(initialPopupOptions);
 
-            if (initialCoordinates) {
-                popup.setLngLat(initialCoordinates);
+            if (coordinatesRef.current) {
+                popup.setLngLat(coordinatesRef.current);
             }
             if (initialTrackPointer) {
                 popup.trackPointer();
             }
 
+            // NOTE: listener is removed before cleanup, so this only fires when the user closes it
+            const handleClose = () => {
+                if (onHideRef.current) {
+                    onHideRef.current();
+                }
+            };
+
             popup.setDOMContent(div);
+            popup.on('close', handleClose);
             popup.addTo(map);
 
             popupRef.current = popup;
 
             return () => {
+                popup.off('close', handleClose);
+                if (popup.isOpen()) {
+                    popup.remove();
+                }
                 popupRef.current = null;
             };
         },
-        [map, hidden, initialPopupOptions, initialTrackPointer, initialCoordinates, div],
+        [map, hidden, initialPopupOptions, initialTrackPointer, div],
     );
 
     // Handle coordinates change
@@ -84,31 +105,6 @@ function MapPopup(props: Props): ReactPortal {
             popupRef.current.setLngLat(coordinates);
         },
         [map, coordinates, initialTrackPointer],
-    );
-
-    // Handle onHide change
-    useEffect(
-        () => {
-            if (!map || !popupRef.current) {
-                return noop;
-            }
-
-            const popup = popupRef.current;
-
-            const onClose = () => {
-                if (onHide) {
-                    onHide();
-                }
-            };
-            popup.on('close', onClose);
-            return () => {
-                popup.off('close', onClose);
-                if (popup.isOpen()) {
-                    popup.remove();
-                }
-            };
-        },
-        [map, onHide],
     );
 
     return createPortal(children, div);

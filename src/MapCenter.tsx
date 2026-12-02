@@ -4,7 +4,7 @@ import { MapChildContext } from './context';
 
 interface Props {
     center: mapboxgl.LngLatLike | undefined;
-    centerOptions: Omit<mapboxgl.FlyToOptions, 'center'>;
+    centerOptions: Omit<mapboxgl.EasingOptions, 'center'>;
 }
 
 function MapCenter(props: Props) {

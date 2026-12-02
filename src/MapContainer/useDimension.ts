@@ -26,24 +26,17 @@ const handleResize: ResizeObserverCallback = (entries) => {
 
 const observer = new ResizeObserver(handleResize);
 
-const addResizeHandler = (ref: React.RefObject<HTMLDivElement>, callback: ResizeHandler) => {
+const addResizeHandler = (element: HTMLDivElement, callback: ResizeHandler) => {
     const key = randomString(16);
-    if (!ref.current) {
-        return;
-    }
     // eslint-disable-next-line no-param-reassign
-    ref.current.dataset.resizeHandlerKey = key;
+    element.dataset.resizeHandlerKey = key;
     resizeHandlers[key] = callback;
-    observer.observe(ref.current);
+    observer.observe(element);
 };
 
-const removeResizeHandler = (ref: React.RefObject<HTMLDivElement>) => {
-    if (!ref.current) {
-        return;
-    }
-
-    observer.unobserve(ref.current);
-    const key = ref.current.dataset.resizeHandlerKey;
+const removeResizeHandler = (element: HTMLDivElement) => {
+    observer.unobserve(element);
+    const key = element.dataset.resizeHandlerKey;
     if (!key || !resizeHandlers[key]) {
         return;
     }
@@ -59,14 +52,16 @@ const useDimension = (
 
     useEffect(
         () => {
-            if (!targetRef) {
+            // NOTE: keep the element as React clears the ref before cleanup on unmount
+            const element = targetRef?.current;
+            if (!element) {
                 return () => {
                     // noop
                 };
             }
 
             addResizeHandler(
-                targetRef,
+                element,
                 (r: ClientRect) => {
                     window.clearTimeout(timeoutRef.current);
 
@@ -93,7 +88,7 @@ const useDimension = (
             );
             return () => {
                 window.clearTimeout(timeoutRef.current);
-                removeResizeHandler(targetRef);
+                removeResizeHandler(element);
             };
         },
     );

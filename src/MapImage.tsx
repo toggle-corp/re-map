@@ -37,7 +37,7 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
         onLoad,
     } = props;
 
-    const mountedRef = useRef(true);
+    const onLoadRef = useRef(onLoad);
 
     const [initialName] = useState(name);
     const [initialUrl] = useState(url);
@@ -46,12 +46,9 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
 
     useEffect(
         () => {
-            mountedRef.current = true;
-            return () => {
-                mountedRef.current = false;
-            };
+            onLoadRef.current = onLoad;
         },
-        [],
+        [onLoad],
     );
 
     useEffect(
@@ -66,38 +63,42 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
                 return undefined;
             }
 
+            // NOTE: skip loads from earlier runs, e.g. on strict mode or style change
+            let active = true;
+
             if (initialUrl) {
                 map.loadImage(
                     initialUrl,
-                    (error: unknown, loadedImage: Img) => {
-                        if (error) {
-                            // eslint-disable-next-line no-console
-                            console.error(error);
+                    (error, loadedImage) => {
+                        if (!active || isMapDestroyed()) {
                             return;
                         }
 
-                        if (!mountedRef.current || isMapDestroyed()) {
+                        if (error || !loadedImage) {
+                            // eslint-disable-next-line no-console
+                            console.error(error ?? `Could not load image '${initialName}'`);
                             return;
                         }
 
                         map.addImage(initialName, loadedImage, initialImageOptions);
-                        if (onLoad) {
-                            onLoad(true, initialName);
+                        if (onLoadRef.current) {
+                            onLoadRef.current(true, initialName);
                         }
                     },
                 );
             } else if (initialImage) {
                 map.addImage(initialName, initialImage, initialImageOptions);
-                if (onLoad) {
-                    onLoad(true, initialName);
+                if (onLoadRef.current) {
+                    onLoadRef.current(true, initialName);
                 }
             }
 
             return () => {
+                active = false;
                 if (!isMapDestroyed() && map.hasImage(initialName)) {
                     map.removeImage(initialName);
-                    if (onLoad) {
-                        onLoad(false, initialName);
+                    if (onLoadRef.current) {
+                        onLoadRef.current(false, initialName);
                     }
                 }
             };
@@ -105,7 +106,6 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
         [
             map, mapStyle, isMapDestroyed,
             initialName, initialImage, initialUrl, initialImageOptions,
-            onLoad,
         ],
     );
 

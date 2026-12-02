@@ -10,10 +10,9 @@
     "module": "build/esm/index.js",
     "typings": "build/esm/index.d.ts",
     "scripts": {
-        "prepare": "install-peers",
         "build": "rm -rf ./build && rollup -c && tsc --project tsconfig-typings.json",
         "watch": "rollup -c -w",
-        "prepack": "yarn build",
+        "prepack": "pnpm build",
         "typecheck": "tsc",
         "lint": "eslint ./src --report-unused-disable-directives --ignore-pattern '**/*.test.ts'"
     },
@@ -27,6 +26,7 @@
         "url": "https://github.com/toggle-corp/re-map/issues"
     },
     "homepage": "https://github.com/toggle-corp/re-map#readme",
+    "packageManager": "pnpm@10.14.0",
     "dependencies": {
         "@babel/runtime-corejs3": "^7.22.3",
         "@togglecorp/fujs": "^2.1.0"
@@ -61,10 +61,17 @@
         "eslint-plugin-jsx-a11y": "^6.7.1",
         "eslint-plugin-react": "^7.32.2",
         "eslint-plugin-react-hooks": "^4.6.0",
-        "install-peers-cli": "^2.2.0",
+        "mapbox-gl": "^1.13.0",
+        "react": "^17.0.2",
+        "react-dom": "^17.0.2",
         "rollup": "^3.26.2",
         "rollup-plugin-filesize": "^10.0.0",
         "rollup-plugin-progress": "^1.1.2",
         "typescript": "^5.1.6"
+    },
+    "pnpm": {
+        "ignoredBuiltDependencies": [
+            "core-js-pure"
+        ]
     }
 }

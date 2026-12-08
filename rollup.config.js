@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs';
 import babel from '@rollup/plugin-babel';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import eslint from '@rollup/plugin-eslint';
 import filesize from 'rollup-plugin-filesize';
 
-// NOTE: read manually as JSON import attribute syntax differs across Node versions
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+import pkg from './package.json' with { type: 'json' };
 
 const INPUT_FILE_PATH = 'src/index.tsx';
 

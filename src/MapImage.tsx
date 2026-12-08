@@ -63,7 +63,8 @@ function MapImage<NAME extends Name>(props: Props<NAME>) {
                 return undefined;
             }
 
-            // NOTE: skip loads from earlier runs, e.g. on strict mode or style change
+            // NOTE: cleanup marks this run as stale, so a load that resolves after
+            // unmount or a re-run (style change, strict mode) is ignored
             let active = true;
 
             if (initialUrl) {

@@ -1,0 +1,24 @@
+.story {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    font-family: sans-serif;
+}
+
+.map {
+    width: 800px;
+    height: 500px;
+}
+
+.controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.output {
+    margin: 0;
+    font-family: monospace;
+    font-size: 12px;
+    white-space: pre-wrap;
+}

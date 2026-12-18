@@ -33,6 +33,9 @@ interface ExtendedLayer extends Layer {
 }
 
 function findLayerFromLayers(layers: ExtendedLayer[], layerKey: string | undefined) {
+    if (!layerKey) {
+        return undefined;
+    }
     const layer = layers.find((l) => l.layerKey === layerKey);
     return layer;
 }
@@ -219,7 +222,8 @@ function Map(props: Props) {
                     return;
                 }
                 const firstFeature = draggableFeatures[0];
-                // NOTE: features queried by layer always have layer and source
+                // NOTE: only narrows the types, features queried by layer always
+                // have layer and source
                 if (!firstFeature.layer || !firstFeature.source) {
                     return;
                 }
@@ -409,7 +413,8 @@ function Map(props: Props) {
                 }
 
                 const firstFeature = hoverableFeatures[0];
-                // NOTE: features queried by layer always have layer and source
+                // NOTE: only narrows the types, features queried by layer always
+                // have layer and source
                 if (!firstFeature.layer || !firstFeature.source) {
                     return;
                 }

@@ -40,11 +40,18 @@ function MapState<T>(props: Props<T>) {
         debug,
     } = useContext(SourceChildContext);
 
-    const [initialAttributes] = useState(attributes);
     const [initialDebug] = useState(debug);
+    const attributesRef = useRef(attributes);
 
     const prevAttributes = usePreviousValue(attributes, []);
     const prevSourceLayer = usePreviousValue(sourceLayer, undefined);
+
+    useEffect(
+        () => {
+            attributesRef.current = attributes;
+        },
+        [attributes],
+    );
 
     // Handle attributes change
     useEffect(
@@ -58,7 +65,8 @@ function MapState<T>(props: Props<T>) {
                 console.warn(`Setting source state: "${sourceKey}" with "${sourceLayer || 'no'}" source layer.`);
             }
 
-            initialAttributes.forEach((attribute) => {
+            // NOTE: use latest attributes so cleanup clears what is currently set
+            attributesRef.current.forEach((attribute) => {
                 map.setFeatureState(
                     {
                         id: attribute.id,
@@ -75,7 +83,7 @@ function MapState<T>(props: Props<T>) {
                         // eslint-disable-next-line no-console
                         console.warn(`Removing source state: "${sourceKey}" with "${sourceLayer || 'no'}" source layer.`);
                     }
-                    initialAttributes.forEach((attribute) => {
+                    attributesRef.current.forEach((attribute) => {
                         map.removeFeatureState(
                             {
                                 id: attribute.id,
@@ -91,7 +99,7 @@ function MapState<T>(props: Props<T>) {
         [
             map, mapStyle,
             sourceKey, sourceLayer,
-            attributeKey, initialAttributes,
+            attributeKey,
             isSourceDefined, isMapDestroyed,
             initialDebug,
         ],

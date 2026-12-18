@@ -1,7 +1,6 @@
 import {
     useContext, useEffect, useState, useRef,
 } from 'react';
-import mapboxgl from 'mapbox-gl';
 
 import { getLayerName } from '../utils';
 import { SourceChildContext } from '../context';
@@ -26,30 +25,30 @@ function removeUndefined<T extends object>(obj: T) {
 
 interface Props {
     layerKey: string;
-    layerOptions: Omit<Exclude<mapboxgl.AnyLayer, mapboxgl.CustomLayerInterface>, 'id'>;
+    layerOptions: Omit<mapboxgl.LayerSpecification, 'id'>;
     hoverable?: boolean;
     onClick?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,
     ) => boolean | undefined;
     onDoubleClick?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,
     ) => boolean | undefined;
     // Only called for topmost layer
     onMouseEnter?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,
     ) => void;
     onMouseLeave?: (map: mapboxgl.Map) => void;
     beneath?: string;
-    onAnimationFrame?: (timestamp: number) => mapboxgl.AnyPaint | undefined;
+    onAnimationFrame?: (timestamp: number) => mapboxgl.PaintSpecification | undefined;
     onDrag?: (
         feature: Dragging,
         lngLat: mapboxgl.LngLat,
@@ -98,6 +97,7 @@ function MapLayer(props: Props) {
     const [initialDebug] = useState(debug);
 
     const animationKeyRef = useRef<number | undefined>();
+    const filterSetRef = useRef(false);
 
     // Add layer in mapboxgl
     useEffect(
@@ -117,7 +117,7 @@ function MapLayer(props: Props) {
                     ...initialLayerOptions,
                     id,
                     source: sourceKey,
-                } as Exclude<mapboxgl.AnyLayer, mapboxgl.CustomLayerInterface>);
+                } as mapboxgl.LayerSpecification);
                 map.addLayer(
                     newLayerOptions,
                     initialBeneath,
@@ -195,7 +195,7 @@ function MapLayer(props: Props) {
             }
             const id = getLayerName(sourceKey, layerKey, initialManaged);
             Object.entries(paint).forEach(([key, value]) => {
-                map.setPaintProperty(id, key, value);
+                map.setPaintProperty(id, key as keyof mapboxgl.PaintSpecification, value);
             });
         },
         [map, sourceKey, layerKey, paint, initialManaged],
@@ -210,7 +210,7 @@ function MapLayer(props: Props) {
             }
             const id = getLayerName(sourceKey, layerKey, initialManaged);
             Object.entries(layout).forEach(([key, value]) => {
-                map.setLayoutProperty(id, key, value);
+                map.setLayoutProperty(id, key as keyof mapboxgl.LayoutSpecification, value);
             });
         },
         [map, sourceKey, layerKey, layout, initialManaged],
@@ -223,6 +223,12 @@ function MapLayer(props: Props) {
             if (!map || !sourceKey || !layerKey) {
                 return;
             }
+            // NOTE: an unset filter on mount would clear the style's own filter
+            // on unmanaged layers
+            if (filter === undefined && !filterSetRef.current) {
+                return;
+            }
+            filterSetRef.current = true;
             const id = getLayerName(sourceKey, layerKey, initialManaged);
             map.setFilter(id, filter);
         },
@@ -240,7 +246,7 @@ function MapLayer(props: Props) {
                 if (values) {
                     const id = getLayerName(sourceKey, layerKey, initialManaged);
                     Object.entries(values).forEach(([key, value]) => {
-                        map.setPaintProperty(id, key, value);
+                        map.setPaintProperty(id, key as keyof mapboxgl.PaintSpecification, value);
                     });
                 }
 

@@ -22,3 +22,17 @@
     font-size: 12px;
     white-space: pre-wrap;
 }
+
+.smallMap {
+    width: 400px;
+    height: 300px;
+}
+
+.narrowMap {
+    width: 400px;
+    height: 500px;
+}
+
+.hiddenMap {
+    display: none;
+}

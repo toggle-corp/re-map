@@ -167,13 +167,17 @@ function Map(props: Props) {
 
             const mapboxglMap = new mapboxgl.Map({
                 container: mapContainer,
-                style: initialMapStyle,
+                // NOTE: v3 loads the Mapbox Standard style when style is unset
+                style: initialMapStyle ?? { version: 8, sources: {}, layers: [] },
                 preserveDrawingBuffer: true,
                 ...initialMapOptions,
             });
 
             mapDestroyedRef.current = false;
             mapRef.current = mapboxglMap;
+            mapboxglMap.once('load', () => {
+                setLoaded(true);
+            });
             appliedMapStyleRef.current = initialMapStyle;
             // FIXME: we shouldn't always set cursor to pointer
             // mapboxglMap.getCanvas().style.cursor = 'pointer';
@@ -534,6 +538,9 @@ function Map(props: Props) {
             // NOTE: setting the style the map was created with would rebuild it
             // and drop options like config
             if (appliedMapStyleRef.current !== mapStyleFromProps) {
+                // NOTE: setStyle unloads the current style, so children must not
+                // touch the map until the new one loads
+                setMapStyle(undefined);
                 map.setStyle(
                     mapStyleFromProps,
                     // NOTE: diffing skips 'style.load', font options are typed as
@@ -555,18 +562,9 @@ function Map(props: Props) {
             };
             map.once('style.load', onStyleLoad);
 
-            // FIXME: This will only be called once, should be moved when
-            // map object is created
-            const onLoad = () => {
-                setLoaded(true);
-            };
-            map.once('load', onLoad);
-
             return () => {
                 if (mapRef.current) {
                     mapRef.current.off('style.load', onStyleLoad);
-
-                    mapRef.current.off('load', onLoad);
                 }
             };
         },

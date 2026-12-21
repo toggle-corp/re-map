@@ -243,8 +243,9 @@ function MapLayer(props: Props) {
 
             const handleAnimation = (timestamp: number) => {
                 const values = onAnimationFrame(timestamp);
-                if (values) {
-                    const id = getLayerName(sourceKey, layerKey, initialManaged);
+                const id = getLayerName(sourceKey, layerKey, initialManaged);
+                // NOTE: the layer is missing while a new style loads
+                if (values && map.getLayer(id)) {
                     Object.entries(values).forEach(([key, value]) => {
                         map.setPaintProperty(id, key as keyof mapboxgl.PaintSpecification, value);
                     });

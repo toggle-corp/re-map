@@ -97,6 +97,7 @@ function MapLayer(props: Props) {
     const [initialDebug] = useState(debug);
 
     const animationKeyRef = useRef<number | undefined>();
+    const filterSetRef = useRef(false);
 
     // Add layer in mapboxgl
     useEffect(
@@ -222,6 +223,12 @@ function MapLayer(props: Props) {
             if (!map || !sourceKey || !layerKey) {
                 return;
             }
+            // NOTE: an unset filter on mount would clear the style's own filter
+            // on unmanaged layers
+            if (filter === undefined && !filterSetRef.current) {
+                return;
+            }
+            filterSetRef.current = true;
             const id = getLayerName(sourceKey, layerKey, initialManaged);
             map.setFilter(id, filter);
         },

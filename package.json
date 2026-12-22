@@ -14,7 +14,9 @@
         "watch": "rollup -c -w",
         "prepack": "pnpm build",
         "typecheck": "tsc",
-        "lint": "eslint ./src --report-unused-disable-directives --ignore-pattern '**/*.test.ts'"
+        "lint": "eslint ./src --report-unused-disable-directives --ignore-pattern '**/*.test.ts'",
+        "storybook": "pnpm --filter @togglecorp/re-map-storybook storybook",
+        "test:e2e": "pnpm --filter @togglecorp/re-map-storybook test:e2e"
     },
     "repository": {
         "type": "git",
@@ -68,7 +70,8 @@
     },
     "pnpm": {
         "ignoredBuiltDependencies": [
-            "core-js-pure"
+            "core-js-pure",
+            "esbuild"
         ]
     }
 }

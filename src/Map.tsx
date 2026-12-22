@@ -32,7 +32,10 @@ interface ExtendedLayer extends Layer {
     sourceKey: string;
 }
 
-function findLayerFromLayers(layers: ExtendedLayer[], layerKey: string) {
+function findLayerFromLayers(layers: ExtendedLayer[], layerKey: string | undefined) {
+    if (!layerKey) {
+        return undefined;
+    }
     const layer = layers.find((l) => l.layerKey === layerKey);
     return layer;
 }
@@ -51,14 +54,31 @@ function getLayersForSources(sources: Sources) {
     return layers.flat();
 }
 
+function setHoveredState(map: mapboxgl.Map, feature: LastInLayer, hovered: boolean) {
+    // NOTE: feature state can only be set on features with an id
+    if (feature.id === undefined) {
+        return;
+    }
+    const target = {
+        id: feature.id,
+        source: feature.sourceName,
+        sourceLayer: feature.sourceLayer,
+    };
+    if (hovered) {
+        map.setFeatureState(target, { hovered: true });
+    } else {
+        map.removeFeatureState(target, 'hovered');
+    }
+}
+
 // eslint-disable-next-line @typescript-eslint/no-empty-function
 function noop() {}
 
 type Pos = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 
 interface Props {
-    mapStyle: mapboxgl.MapboxOptions['style'];
-    mapOptions: Omit<mapboxgl.MapboxOptions, 'style' | 'container'>;
+    mapStyle: mapboxgl.MapOptions['style'];
+    mapOptions: Omit<mapboxgl.MapOptions, 'style' | 'container'>;
 
     scaleControlShown: boolean;
     scaleControlPosition?: Pos;
@@ -101,7 +121,7 @@ function Map(props: Props) {
     const [initialScaleControlPosition] = useState(scaleControlPosition);
     const [initialScaleControlShown] = useState(scaleControlShown);
 
-    const [mapStyle, setMapStyle] = useState<mapboxgl.MapboxOptions['style']>(undefined);
+    const [mapStyle, setMapStyle] = useState<mapboxgl.MapOptions['style']>(undefined);
     const [loaded, setLoaded] = useState<boolean>(false);
 
     const boundsRef = useRef<mapboxgl.LngLatBoundsLike | undefined>();
@@ -113,6 +133,7 @@ function Map(props: Props) {
     const mapDestroyedRef = useRef(false);
     const sourcesRef = useRef<Sources>({});
     const mapRef = useRef<mapboxgl.Map | undefined>(undefined);
+    const appliedMapStyleRef = useRef<mapboxgl.MapOptions['style']>(undefined);
     const mapContainerRef = useRef<HTMLDivElement>(null);
 
     const setBounds = useCallback(
@@ -146,13 +167,18 @@ function Map(props: Props) {
 
             const mapboxglMap = new mapboxgl.Map({
                 container: mapContainer,
-                style: initialMapStyle,
+                // NOTE: v3 loads the Mapbox Standard style when style is unset
+                style: initialMapStyle ?? { version: 8, sources: {}, layers: [] },
                 preserveDrawingBuffer: true,
                 ...initialMapOptions,
             });
 
             mapDestroyedRef.current = false;
             mapRef.current = mapboxglMap;
+            mapboxglMap.once('load', () => {
+                setLoaded(true);
+            });
+            appliedMapStyleRef.current = initialMapStyle;
             // FIXME: we shouldn't always set cursor to pointer
             // mapboxglMap.getCanvas().style.cursor = 'pointer';
 
@@ -170,7 +196,7 @@ function Map(props: Props) {
                 );
             }
 
-            const handleMouseDown = (data: mapboxgl.MapMouseEvent & mapboxgl.EventData) => {
+            const handleMouseDown = (data: mapboxgl.MapMouseEvent) => {
                 const { current: map } = mapRef;
                 if (!map) {
                     return;
@@ -200,6 +226,11 @@ function Map(props: Props) {
                     return;
                 }
                 const firstFeature = draggableFeatures[0];
+                // NOTE: only narrows the types, features queried by layer always
+                // have layer and source
+                if (!firstFeature.layer || !firstFeature.source) {
+                    return;
+                }
                 dragging.current = {
                     id: firstFeature.id,
                     layerName: firstFeature.layer.id,
@@ -210,7 +241,7 @@ function Map(props: Props) {
                 data.preventDefault();
             };
 
-            const handleMouseUp = (data: mapboxgl.MapMouseEvent & mapboxgl.EventData) => {
+            const handleMouseUp = (data: mapboxgl.MapMouseEvent) => {
                 const { current: map } = mapRef;
                 if (!map) {
                     return;
@@ -235,7 +266,7 @@ function Map(props: Props) {
                 mapboxglMap.getCanvas().style.cursor = '';
             };
 
-            const handleClick = (data: mapboxgl.MapMouseEvent & mapboxgl.EventData) => {
+            const handleClick = (data: mapboxgl.MapMouseEvent) => {
                 const { current: map } = mapRef;
                 if (!map) {
                     return;
@@ -271,9 +302,7 @@ function Map(props: Props) {
                     return;
                 }
                 clickableFeatures.every((clickableFeature) => {
-                    const { layer: { id } } = clickableFeature;
-
-                    const layer = findLayerFromLayers(layers, id);
+                    const layer = findLayerFromLayers(layers, clickableFeature.layer?.id);
                     if (layer && layer.onClick) {
                         return !layer.onClick(clickableFeature, lngLat, point, map);
                     }
@@ -281,7 +310,7 @@ function Map(props: Props) {
                 });
             };
 
-            const handleDoubleClick = (data: mapboxgl.MapMouseEvent & mapboxgl.EventData) => {
+            const handleDoubleClick = (data: mapboxgl.MapMouseEvent) => {
                 const { current: map } = mapRef;
                 if (!map) {
                     return;
@@ -317,9 +346,7 @@ function Map(props: Props) {
                     return;
                 }
                 clickableFeatures.every((clickableFeature) => {
-                    const { layer: { id } } = clickableFeature;
-
-                    const layer = findLayerFromLayers(layers, id);
+                    const layer = findLayerFromLayers(layers, clickableFeature.layer?.id);
                     if (layer && layer.onDoubleClick) {
                         return !layer.onDoubleClick(clickableFeature, lngLat, point, map);
                     }
@@ -327,7 +354,7 @@ function Map(props: Props) {
                 });
             };
 
-            const handleMouseMove = (data: mapboxgl.MapMouseEvent & mapboxgl.EventData) => {
+            const handleMouseMove = (data: mapboxgl.MapMouseEvent) => {
                 const { current: map } = mapRef;
                 if (!map) {
                     return;
@@ -379,14 +406,7 @@ function Map(props: Props) {
 
                 if (hoverableFeatures.length <= 0) {
                     if (lastIn.current) {
-                        mapboxglMap.removeFeatureState(
-                            {
-                                id: lastIn.current.id,
-                                source: lastIn.current.sourceName,
-                                sourceLayer: lastIn.current.sourceLayer,
-                            },
-                            'hovered',
-                        );
+                        setHoveredState(mapboxglMap, lastIn.current, false);
                         const layer = findLayerFromLayers(layers, lastIn.current.layerName);
                         if (layer && layer.onMouseLeave) {
                             layer.onMouseLeave(map);
@@ -397,6 +417,11 @@ function Map(props: Props) {
                 }
 
                 const firstFeature = hoverableFeatures[0];
+                // NOTE: only narrows the types, features queried by layer always
+                // have layer and source
+                if (!firstFeature.layer || !firstFeature.source) {
+                    return;
+                }
                 if (
                     !lastIn.current
                     || firstFeature.source !== lastIn.current.sourceName
@@ -405,14 +430,7 @@ function Map(props: Props) {
                     || firstFeature.id !== lastIn.current.id
                 ) {
                     if (lastIn.current) {
-                        mapboxglMap.removeFeatureState(
-                            {
-                                id: lastIn.current.id,
-                                source: lastIn.current.sourceName,
-                                sourceLayer: lastIn.current.sourceLayer,
-                            },
-                            'hovered',
-                        );
+                        setHoveredState(mapboxglMap, lastIn.current, false);
                     }
                     if (lastIn.current && (
                         firstFeature.source !== lastIn.current.sourceName
@@ -432,17 +450,9 @@ function Map(props: Props) {
                         sourceLayer: firstFeature.sourceLayer,
                     };
 
-                    mapboxglMap.setFeatureState(
-                        {
-                            id: lastIn.current.id,
-                            source: lastIn.current.sourceName,
-                            sourceLayer: lastIn.current.sourceLayer,
-                        },
-                        { hovered: true },
-                    );
+                    setHoveredState(mapboxglMap, lastIn.current, true);
 
-                    const { layer: { id } } = firstFeature;
-                    const layer = findLayerFromLayers(layers, id);
+                    const layer = findLayerFromLayers(layers, firstFeature.layer.id);
                     if (layer && layer.onMouseEnter) {
                         layer.onMouseEnter(firstFeature, lngLat, point, map);
                     }
@@ -525,32 +535,40 @@ function Map(props: Props) {
                 console.warn(`Setting map style ${mapStyleFromProps}`);
             }
 
-            map.setStyle(mapStyleFromProps);
-            const onStyleData = () => {
+            // NOTE: setting the style the map was created with would rebuild it
+            // and drop options like config
+            if (appliedMapStyleRef.current !== mapStyleFromProps) {
+                // NOTE: setStyle unloads the current style, so children must not
+                // touch the map until the new one loads
+                setMapStyle(undefined);
+                map.setStyle(
+                    mapStyleFromProps,
+                    // NOTE: diffing skips 'style.load', font options are typed as
+                    // required but default to the map's own
+                    {
+                        diff: false,
+                        config: initialMapOptions?.config,
+                    } as Parameters<mapboxgl.Map['setStyle']>[1],
+                );
+                appliedMapStyleRef.current = mapStyleFromProps;
+            }
+            // NOTE: 'styledata' can fire before the style is ready for new layers
+            const onStyleLoad = () => {
                 if (initialDebug) {
                     // eslint-disable-next-line no-console
                     console.info('Passing mapStyle:', mapStyleFromProps);
                 }
                 setMapStyle(mapStyleFromProps);
             };
-            map.once('styledata', onStyleData);
-
-            // FIXME: This will only be called once, should be moved when
-            // map object is created
-            const onLoad = () => {
-                setLoaded(true);
-            };
-            map.once('load', onLoad);
+            map.once('style.load', onStyleLoad);
 
             return () => {
                 if (mapRef.current) {
-                    mapRef.current.off('styledata', onStyleData);
-
-                    mapRef.current.off('load', onLoad);
+                    mapRef.current.off('style.load', onStyleLoad);
                 }
             };
         },
-        [mapStyleFromProps, initialDebug],
+        [mapStyleFromProps, initialDebug, initialMapOptions],
     );
 
     const isMapDestroyed = useCallback(

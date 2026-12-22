@@ -34,7 +34,7 @@ type Props = {
     geoJson?: undefined;
 } | {
     managed?: true;
-    sourceOptions: mapboxgl.AnySourceData;
+    sourceOptions: mapboxgl.SourceSpecification;
     // FIXME: do we need a separate geojson field?
     geoJson?: GeoJSON.Feature<GeoJSON.Geometry>
     | GeoJSON.FeatureCollection<GeoJSON.Geometry>
@@ -137,7 +137,7 @@ function MapSource(props: Props) {
                 return;
             }
             const source = map.getSource(sourceKey);
-            if (source.type === 'geojson') {
+            if (source?.type === 'geojson') {
                 if (initialDebug) {
                     // eslint-disable-next-line no-console
                     console.warn(`Setting source geojson: ${sourceKey}`);

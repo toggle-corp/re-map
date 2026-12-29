@@ -31,8 +31,12 @@ jobs:
       - run: pnpm build
 
   e2e:
-    name: End-to-end tests
+    name: End-to-end tests (React ${{ matrix.react }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react: [17, 18, 19]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -41,10 +45,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @togglecorp/re-map-storybook add react@${{ matrix.react }} react-dom@${{ matrix.react }}
       - run: pnpm --filter @togglecorp/re-map-storybook exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-react-${{ matrix.react }}
           path: storybook/playwright-report

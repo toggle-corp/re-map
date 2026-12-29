@@ -4,7 +4,7 @@ import commonjs from '@rollup/plugin-commonjs';
 import eslint from '@rollup/plugin-eslint';
 import filesize from 'rollup-plugin-filesize';
 
-import pkg from './package.json' assert { type: 'json' };
+import pkg from './package.json' with { type: 'json' };
 
 const INPUT_FILE_PATH = 'src/index.tsx';
 

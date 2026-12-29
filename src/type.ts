@@ -9,13 +9,13 @@ export interface Layer {
     hoverable?: boolean;
     destroy: () => void;
     onClick?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,
     ) => boolean | undefined;
     onDoubleClick?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,
@@ -23,7 +23,7 @@ export interface Layer {
 
     // Only called for topmost layer
     onMouseEnter?: (
-        feature: mapboxgl.MapboxGeoJSONFeature,
+        feature: mapboxgl.GeoJSONFeature,
         lngLat: mapboxgl.LngLat,
         point: mapboxgl.Point,
         map: mapboxgl.Map,

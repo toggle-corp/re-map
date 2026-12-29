@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
     test,
     expect,
@@ -9,7 +10,6 @@ import {
     readStatus,
     waitForMapIdle,
 } from './fixtures';
-import type { Page } from '@playwright/test';
 
 const raceStory = 'adversarial-style-race--default';
 const regionLayers = ['region›fill', 'region›line'];
@@ -179,7 +179,9 @@ const stateStory = 'adversarial-style-switch-state--default';
 // Weights the story sets on the districts, by district id
 const ids = Array.from({ length: 77 }, (_, index) => index + 1);
 const initialWeights = Object.fromEntries(ids.map((id) => [id, (id * 37) % 101]));
-const updatedWeights = Object.fromEntries(ids.slice(0, 40).map((id) => [id, 100 - ((id * 37) % 101)]));
+const updatedWeights = Object.fromEntries(
+    ids.slice(0, 40).map((id) => [id, 100 - ((id * 37) % 101)]),
+);
 
 async function switchStyle(page: Page, name: 'Light' | 'Dark') {
     await page.getByRole('button', { name, exact: true }).click();
@@ -227,7 +229,8 @@ test('a layer added beneath another keeps its place after style switches', async
     await expect.poll(async () => (await readStatus(page)).layers).toEqual(layers);
 });
 
-// Known bug: MapOrder only orders when the ordering changes, layers re-added by a style switch stay unordered
+// Known bug: MapOrder only orders when the ordering changes, layers re-added by
+// a style switch stay unordered
 test.fail('MapOrder keeps the ordering after a style switch', async ({ page }) => {
     await openStory(page, stateStory);
     const reversed = ['points›icons', 'points›circle', 'region›line', 'region›fill'];
@@ -282,6 +285,40 @@ test('a mapStyle given after the first render', async ({ page }) => {
     await expect(events(page)).toHaveText('click: Dolpa');
 });
 
+test('unsetting mapStyle and setting it back keeps the layers interactive', async ({ page }) => {
+    await openStory(page, 'adversarial-style-inputs--unset-style');
+
+    await page.getByRole('button', { name: 'Unset' }).click();
+    await page.getByRole('button', { name: 'Light' }).click();
+    await waitForMapIdle(page);
+
+    await expect.poll(() => readStatus(page)).toEqual({
+        style: 'Light',
+        layers: ['region›fill'],
+    });
+    await clickAt(page, dolpa);
+    await expect(events(page)).toHaveText('click: Dolpa');
+});
+
+test('an equal inline mapStyle does not reload the style on re-render', async ({ page }) => {
+    await openStory(page, 'adversarial-style-inputs--inline-style');
+    await page.evaluate(() => {
+        window.reMap!.on('style.load', () => {
+            window.styleLoads = (window.styleLoads ?? 0) + 1;
+        });
+    });
+
+    await page.getByRole('button', { name: 'Render 1' }).click();
+    await page.getByRole('button', { name: 'Render 2' }).click();
+    await expect(page.getByRole('button', { name: 'Render 3' })).toBeVisible();
+    // Time for a reload to finish
+    await page.waitForTimeout(500);
+
+    expect(await page.evaluate(() => window.styleLoads ?? 0)).toBe(0);
+    await clickAt(page, dolpa);
+    await expect(events(page)).toHaveText('click: Dolpa');
+});
+
 test('mapOptions.config applies to every style switched to', async ({ page }) => {
     await page.goto('/iframe.html?id=adversarial-style-inputs--config&viewMode=story');
     const version = await page.getByTestId('mapbox-version').textContent();
@@ -289,13 +326,13 @@ test('mapOptions.config applies to every style switched to', async ({ page }) =>
     await openStory(page, 'adversarial-style-inputs--config');
 
     await expect.poll(async () => (await readStatus(page)).background).toBe('#ff0000');
-    expect((await readStatus(page)).layers).toEqual(['region›fill']);
+    await expect.poll(async () => (await readStatus(page)).layers).toEqual(['region›fill']);
 
     await page.getByRole('button', { name: 'Second' }).click();
     await page.waitForTimeout(300);
     await waitForMapIdle(page);
     await expect.poll(async () => (await readStatus(page)).background).toBe('#ff0000');
-    expect((await readStatus(page)).layers).toEqual(['region›fill']);
+    await expect.poll(async () => (await readStatus(page)).layers).toEqual(['region›fill']);
 
     await page.getByRole('button', { name: 'First' }).click();
     await page.waitForTimeout(300);

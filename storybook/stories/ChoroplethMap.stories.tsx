@@ -19,7 +19,7 @@ import {
     nepalBounds,
     nepalGeoJson,
 } from './common';
-import { MapStatus } from './helpers';
+import { MapStatus, StoryButton } from './helpers';
 import styles from './styles.module.css';
 
 const fillLayerOptions: Omit<FillLayerSpecification, 'id' | 'source'> = {
@@ -110,9 +110,12 @@ export function Default() {
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setAttributes(updatedAttributes)}>
+                <StoryButton
+                    name={updatedAttributes}
+                    onClick={setAttributes}
+                >
                     Update values
-                </button>
+                </StoryButton>
             </div>
         </div>
     );

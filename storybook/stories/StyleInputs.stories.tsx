@@ -18,7 +18,9 @@ import {
     nepalGeoJson,
     regionFillLayerOptions,
 } from './common';
-import { EventLog, MapStatus, useEventLog } from './helpers';
+import {
+    EventLog, MapStatus, StoryButton, useEventLog,
+} from './helpers';
 import lightStyleUrl from './styles/light.json?url';
 import darkStyleUrl from './styles/dark.json?url';
 import styles from './styles.module.css';
@@ -27,19 +29,30 @@ function read(map: MapboxMap) {
     return {
         style: map.getStyle()?.name,
         layers: getReMapLayerIds(map),
-        // mapbox-gl v1 has no style config
-        background: map.getConfigProperty?.('basemap', 'background') ?? undefined,
+    };
+}
+
+function readConfig(map: MapboxMap) {
+    return {
+        ...read(map),
+        background: map.getConfigProperty('basemap', 'background'),
     };
 }
 
 interface DistrictMapProps {
     mapStyle: string | StyleSpecification | undefined;
     config?: Record<string, Record<string, string>>;
+    readStatus?: (map: MapboxMap) => unknown;
     children?: React.ReactNode;
 }
 
 function DistrictMap(props: DistrictMapProps) {
-    const { mapStyle, config, children } = props;
+    const {
+        mapStyle,
+        config,
+        readStatus = read,
+        children,
+    } = props;
     const [events, log] = useEventLog();
     const [initialMapOptions] = useState(() => ({ ...mapOptions, config }));
 
@@ -76,7 +89,7 @@ function DistrictMap(props: DistrictMapProps) {
                         onClick={handleClick}
                     />
                 </MapSource>
-                <MapStatus read={read} />
+                <MapStatus read={readStatus} />
             </Map>
             {children}
             <EventLog events={events} />
@@ -90,15 +103,24 @@ export function Urls() {
     return (
         <DistrictMap mapStyle={mapStyle}>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapStyle(lightStyleUrl)}>
+                <StoryButton
+                    name={lightStyleUrl}
+                    onClick={setMapStyle}
+                >
                     Light URL
-                </button>
-                <button type="button" onClick={() => setMapStyle(darkStyleUrl)}>
+                </StoryButton>
+                <StoryButton
+                    name={darkStyleUrl}
+                    onClick={setMapStyle}
+                >
                     Dark URL
-                </button>
-                <button type="button" onClick={() => setMapStyle(lightStyle)}>
+                </StoryButton>
+                <StoryButton
+                    name={lightStyle}
+                    onClick={setMapStyle}
+                >
                     Light object
-                </button>
+                </StoryButton>
             </div>
         </DistrictMap>
     );
@@ -115,6 +137,46 @@ export function LateStyle() {
         [],
     );
     return <DistrictMap mapStyle={mapStyle} />;
+}
+
+// The style can be unset and set back
+export function UnsetStyle() {
+    const [mapStyle, setMapStyle] = useState<StyleSpecification | undefined>(lightStyle);
+    return (
+        <DistrictMap mapStyle={mapStyle}>
+            <div className={styles.controls}>
+                <StoryButton
+                    name={undefined}
+                    onClick={setMapStyle}
+                >
+                    Unset
+                </StoryButton>
+                <StoryButton
+                    name={lightStyle}
+                    onClick={setMapStyle}
+                >
+                    Light
+                </StoryButton>
+            </div>
+        </DistrictMap>
+    );
+}
+
+// The style is a new object on every render
+export function InlineStyle() {
+    const [renderCount, setRenderCount] = useState(1);
+    return (
+        <DistrictMap mapStyle={{ ...lightStyle }}>
+            <div className={styles.controls}>
+                <StoryButton
+                    name={renderCount + 1}
+                    onClick={setRenderCount}
+                >
+                    {`Render ${renderCount}`}
+                </StoryButton>
+            </div>
+        </DistrictMap>
+    );
 }
 
 // mapbox-gl v3 only: styles with a config schema, configured by mapOptions.config
@@ -144,14 +206,24 @@ const config = { basemap: { background: '#ff0000' } };
 export function Config() {
     const [mapStyle, setMapStyle] = useState(firstConfigStyle);
     return (
-        <DistrictMap mapStyle={mapStyle} config={config}>
+        <DistrictMap
+            mapStyle={mapStyle}
+            config={config}
+            readStatus={readConfig}
+        >
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapStyle(firstConfigStyle)}>
+                <StoryButton
+                    name={firstConfigStyle}
+                    onClick={setMapStyle}
+                >
                     First
-                </button>
-                <button type="button" onClick={() => setMapStyle(secondConfigStyle)}>
+                </StoryButton>
+                <StoryButton
+                    name={secondConfigStyle}
+                    onClick={setMapStyle}
+                >
                     Second
-                </button>
+                </StoryButton>
                 <span data-testid="mapbox-version">{mapboxgl.version}</span>
             </div>
         </DistrictMap>

@@ -19,7 +19,9 @@ import {
     regionFillLayerOptions,
     regionLineLayerOptions,
 } from './common';
-import { EventLog, MapStatus, useEventLog } from './helpers';
+import {
+    EventLog, MapStatus, StoryButton, useEventLog,
+} from './helpers';
 import styles from './styles.module.css';
 
 function read(map: MapboxMap) {
@@ -74,12 +76,18 @@ export function Default() {
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapStyle(lightStyle)}>
+                <StoryButton
+                    name={lightStyle}
+                    onClick={setMapStyle}
+                >
                     Light
-                </button>
-                <button type="button" onClick={() => setMapStyle(darkStyle)}>
+                </StoryButton>
+                <StoryButton
+                    name={darkStyle}
+                    onClick={setMapStyle}
+                >
                     Dark
-                </button>
+                </StoryButton>
             </div>
             <EventLog events={events} />
         </div>

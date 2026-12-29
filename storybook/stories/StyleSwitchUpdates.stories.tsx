@@ -22,7 +22,7 @@ import {
     nepalGeoJson,
     pointsGeoJson,
 } from './common';
-import { MapStatus } from './helpers';
+import { MapStatus, StoryButton } from './helpers';
 import styles from './styles.module.css';
 
 const circleLayerOptions: Omit<CircleLayerSpecification, 'id' | 'source'> = {
@@ -76,6 +76,20 @@ export function Default() {
         },
         [],
     );
+    const handleDarkThenRecolor = useCallback(
+        () => runSteps(() => setMapStyle(darkStyle), () => setColor('#e0a030')),
+        [runSteps],
+    );
+    const handleDarkThenUpdateValues = useCallback(
+        () => runSteps(() => setMapStyle(darkStyle), () => setAttributes(updatedAttributes)),
+        [runSteps],
+    );
+    const handleAnimatedChange = useCallback(
+        (event: React.ChangeEvent<HTMLInputElement>) => {
+            setAnimated(event.target.checked);
+        },
+        [],
+    );
 
     return (
         <div className={styles.story}>
@@ -119,21 +133,21 @@ export function Default() {
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapStyle(darkStyle)}>
+                <StoryButton
+                    name={darkStyle}
+                    onClick={setMapStyle}
+                >
                     Dark
-                </button>
+                </StoryButton>
                 <button
                     type="button"
-                    onClick={() => runSteps(() => setMapStyle(darkStyle), () => setColor('#e0a030'))}
+                    onClick={handleDarkThenRecolor}
                 >
                     Dark then recolor
                 </button>
                 <button
                     type="button"
-                    onClick={() => runSteps(
-                        () => setMapStyle(darkStyle),
-                        () => setAttributes(updatedAttributes),
-                    )}
+                    onClick={handleDarkThenUpdateValues}
                 >
                     Dark then update values
                 </button>
@@ -141,7 +155,7 @@ export function Default() {
                     <input
                         type="checkbox"
                         checked={animated}
-                        onChange={(event) => setAnimated(event.target.checked)}
+                        onChange={handleAnimatedChange}
                     />
                     Animate
                 </label>

@@ -1,4 +1,6 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+    useCallback, useContext, useEffect, useState,
+} from 'react';
 import { MapChildContext } from '@togglecorp/re-map';
 import type { Map as MapboxMap } from 'mapbox-gl';
 
@@ -60,6 +62,31 @@ export function useEventLog() {
         [],
     );
     return [events, log] as const;
+}
+
+interface StoryButtonProps<NAME> {
+    name: NAME;
+    onClick: (name: NAME) => void;
+    children: React.ReactNode;
+}
+
+// Calls onClick with its name, so stories can pass state setters as they are
+export function StoryButton<NAME>(props: StoryButtonProps<NAME>) {
+    const { name, onClick, children } = props;
+    const handleClick = useCallback(
+        () => {
+            onClick(name);
+        },
+        [name, onClick],
+    );
+    return (
+        <button
+            type="button"
+            onClick={handleClick}
+        >
+            {children}
+        </button>
+    );
 }
 
 interface EventLogProps {

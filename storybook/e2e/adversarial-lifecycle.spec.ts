@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
     test,
     expect,
@@ -11,12 +12,13 @@ import {
     readStatus,
     waitForMapIdle,
 } from './fixtures';
-import type { Page } from '@playwright/test';
 
 const twoMapsStory = 'adversarial-two-maps--default';
 
 async function waitForMap(page: Page, name: string) {
-    await expect.poll(() => page.evaluate((key) => !!window.reMaps?.[key]?.loaded(), name)).toBe(true);
+    await expect.poll(
+        () => page.evaluate((key) => !!window.reMaps?.[key]?.loaded(), name),
+    ).toBe(true);
 }
 
 // Page coordinates of a lng/lat on the given map of the Two Maps story

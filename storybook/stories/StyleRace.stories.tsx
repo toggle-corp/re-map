@@ -25,7 +25,9 @@ import {
     regionFillLayerOptions,
     regionLineLayerOptions,
 } from './common';
-import { EventLog, MapStatus, useEventLog } from './helpers';
+import {
+    EventLog, MapStatus, StoryButton, useEventLog,
+} from './helpers';
 import styles from './styles.module.css';
 
 const circleLayerOptions: Omit<CircleLayerSpecification, 'id' | 'source'> = {
@@ -66,16 +68,31 @@ export function Default() {
     // and runs the pending effects of a step before the next one renders.
     // The extra renders flush the effects of the last step and of the layers
     // it mounts, so every step reaches the map before the next frame.
-    const runSteps = (...steps: (() => void)[]) => {
-        window.setTimeout(
-            () => {
-                steps.forEach((step) => step());
-                setRenderCount((count) => count + 1);
-                setRenderCount((count) => count + 1);
-            },
-            0,
-        );
-    };
+    const runSteps = useCallback(
+        (...steps: (() => void)[]) => {
+            window.setTimeout(
+                () => {
+                    steps.forEach((step) => step());
+                    setRenderCount((count) => count + 1);
+                    setRenderCount((count) => count + 1);
+                },
+                0,
+            );
+        },
+        [],
+    );
+    const handleDarkThenLight = useCallback(
+        () => runSteps(() => setMapStyle(darkStyle), () => setMapStyle(lightStyle)),
+        [runSteps],
+    );
+    const handleDarkThenPoints = useCallback(
+        () => runSteps(() => setMapStyle(darkStyle), () => setPointsShown(true)),
+        [runSteps],
+    );
+    const handleDarkThenUnmount = useCallback(
+        () => runSteps(() => setMapStyle(darkStyle), () => setMapShown(false)),
+        [runSteps],
+    );
 
     return (
         <div className={styles.story}>
@@ -124,48 +141,54 @@ export function Default() {
                 </Map>
             )}
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapStyle(lightStyle)}>
+                <StoryButton
+                    name={lightStyle}
+                    onClick={setMapStyle}
+                >
                     Light
-                </button>
-                <button type="button" onClick={() => setMapStyle(darkStyle)}>
+                </StoryButton>
+                <StoryButton
+                    name={darkStyle}
+                    onClick={setMapStyle}
+                >
                     Dark
-                </button>
-                <button type="button" onClick={() => setMapStyle(lightStyleCopy)}>
+                </StoryButton>
+                <StoryButton
+                    name={lightStyleCopy}
+                    onClick={setMapStyle}
+                >
                     Light copy
-                </button>
+                </StoryButton>
                 <button
                     type="button"
-                    onClick={() => runSteps(
-                        () => setMapStyle(darkStyle),
-                        () => setMapStyle(lightStyle),
-                    )}
+                    onClick={handleDarkThenLight}
                 >
                     Dark then Light
                 </button>
                 <button
                     type="button"
-                    onClick={() => runSteps(
-                        () => setMapStyle(darkStyle),
-                        () => setPointsShown(true),
-                    )}
+                    onClick={handleDarkThenPoints}
                 >
                     Dark then points
                 </button>
-                <button type="button" onClick={() => setPointsShown((value) => !value)}>
+                <StoryButton
+                    name={!pointsShown}
+                    onClick={setPointsShown}
+                >
                     Toggle points
-                </button>
+                </StoryButton>
                 <button
                     type="button"
-                    onClick={() => runSteps(
-                        () => setMapStyle(darkStyle),
-                        () => setMapShown(false),
-                    )}
+                    onClick={handleDarkThenUnmount}
                 >
                     Dark then unmount
                 </button>
-                <button type="button" onClick={() => setMapShown((value) => !value)}>
+                <StoryButton
+                    name={!mapShown}
+                    onClick={setMapShown}
+                >
                     Toggle map
-                </button>
+                </StoryButton>
             </div>
             <EventLog events={events} />
         </div>

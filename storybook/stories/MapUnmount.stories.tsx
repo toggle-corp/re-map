@@ -19,7 +19,9 @@ import {
     nepalGeoJson,
     regionFillLayerOptions,
 } from './common';
-import { EventLog, MapStatus, useEventLog } from './helpers';
+import {
+    EventLog, MapStatus, StoryButton, useEventLog,
+} from './helpers';
 import pinUrl from './pin.png';
 import styles from './styles.module.css';
 
@@ -59,10 +61,13 @@ export function Default() {
     );
 
     // Mounts the map and unmounts it before its style can load
-    const flashMap = () => {
-        setMapShown(true);
-        window.setTimeout(() => setMapShown(false), 0);
-    };
+    const flashMap = useCallback(
+        () => {
+            setMapShown(true);
+            window.setTimeout(() => setMapShown(false), 0);
+        },
+        [],
+    );
 
     return (
         <div className={styles.story}>
@@ -116,15 +121,21 @@ export function Default() {
                 </Map>
             )}
             <div className={styles.controls}>
-                <button type="button" onClick={() => setMapShown((value) => !value)}>
+                <StoryButton
+                    name={!mapShown}
+                    onClick={setMapShown}
+                >
                     Toggle map
-                </button>
+                </StoryButton>
                 <button type="button" onClick={flashMap}>
                     Flash map
                 </button>
-                <button type="button" onClick={() => setMapKey((value) => value + 1)}>
+                <StoryButton
+                    name={mapKey + 1}
+                    onClick={setMapKey}
+                >
                     Remount
-                </button>
+                </StoryButton>
             </div>
             <EventLog events={events} />
         </div>

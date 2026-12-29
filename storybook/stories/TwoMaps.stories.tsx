@@ -1,4 +1,6 @@
-import React, { useCallback, useContext, useEffect, useState } from 'react';
+import React, {
+    useCallback, useContext, useEffect, useState,
+} from 'react';
 import Map, {
     MapChildContext,
     MapContainer,
@@ -18,7 +20,7 @@ import {
     nepalGeoJson,
     regionFillLayerOptions,
 } from './common';
-import { EventLog, useEventLog } from './helpers';
+import { EventLog, StoryButton, useEventLog } from './helpers';
 import styles from './styles.module.css';
 
 // Exposes the map as window.reMaps[name] once its style is ready
@@ -102,9 +104,12 @@ export function Default() {
             {firstShown && <DistrictMap name="a" log={log} />}
             <DistrictMap name="b" log={log} />
             <div className={styles.controls}>
-                <button type="button" onClick={() => setFirstShown((value) => !value)}>
+                <StoryButton
+                    name={!firstShown}
+                    onClick={setFirstShown}
+                >
                     Toggle first map
-                </button>
+                </StoryButton>
             </div>
             <EventLog events={events} />
         </div>

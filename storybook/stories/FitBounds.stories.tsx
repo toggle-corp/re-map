@@ -3,7 +3,7 @@ import Map, { MapContainer, MapBounds } from '@togglecorp/re-map';
 import type { LngLatBoundsLike, Map as MapboxMap } from 'mapbox-gl';
 
 import { lightStyle, mapOptions, nepalBounds } from './common';
-import { MapStatus } from './helpers';
+import { MapStatus, StoryButton } from './helpers';
 import styles from './styles.module.css';
 
 const valleyBounds: LngLatBoundsLike = [85.18, 27.55, 85.55, 27.82];
@@ -36,12 +36,18 @@ export function Default() {
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setBounds(nepalBounds)}>
+                <StoryButton
+                    name={nepalBounds}
+                    onClick={setBounds}
+                >
                     Nepal
-                </button>
-                <button type="button" onClick={() => setBounds(valleyBounds)}>
+                </StoryButton>
+                <StoryButton
+                    name={valleyBounds}
+                    onClick={setBounds}
+                >
                     Kathmandu valley
-                </button>
+                </StoryButton>
             </div>
         </div>
     );

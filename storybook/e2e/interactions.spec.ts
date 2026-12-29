@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
     test,
     expect,
@@ -11,7 +12,6 @@ import {
     pointOf,
     readStatus,
 } from './fixtures';
-import type { Page } from '@playwright/test';
 
 // Whether the tip of the popup (anchored at its bottom center, 12px tooltip
 // offset) is within 2px of the given page point

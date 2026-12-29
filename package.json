@@ -14,7 +14,7 @@
         "watch": "rollup -c -w",
         "prepack": "pnpm build",
         "typecheck": "tsc",
-        "lint": "eslint ./src --report-unused-disable-directives --ignore-pattern '**/*.test.ts'",
+        "lint": "eslint ./src ./storybook --report-unused-disable-directives --ignore-pattern '**/*.test.ts'",
         "storybook": "pnpm --filter @togglecorp/re-map-storybook storybook",
         "test:e2e": "pnpm --filter @togglecorp/re-map-storybook test:e2e"
     },

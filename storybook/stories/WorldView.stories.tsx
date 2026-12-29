@@ -20,7 +20,13 @@ function box(
         properties: { name },
         geometry: {
             type: 'Polygon',
-            coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+            coordinates: [[
+                [west, south],
+                [east, south],
+                [east, north],
+                [west, north],
+                [west, south],
+            ]],
         },
     };
 }

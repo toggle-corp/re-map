@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Map, { MapContainer, MapBounds } from '@togglecorp/re-map';
 import type { LngLatBoundsLike, Map as MapboxMap } from 'mapbox-gl';
 
 import { lightStyle, mapOptions, nepalBounds } from './common';
-import { MapStatus } from './helpers';
+import { MapStatus, StoryButton } from './helpers';
 import styles from './styles.module.css';
 
 const kathmanduBounds: LngLatBoundsLike = [85.18, 27.55, 85.55, 27.82];
@@ -27,10 +27,13 @@ export function Default() {
     const [bounds, setBounds] = useState(nepalBounds);
     const [narrow, setNarrow] = useState(false);
 
-    const flyTwice = () => {
-        setBounds(kathmanduBounds);
-        window.setTimeout(() => setBounds(nepalBounds), 150);
-    };
+    const flyTwice = useCallback(
+        () => {
+            setBounds(kathmanduBounds);
+            window.setTimeout(() => setBounds(nepalBounds), 150);
+        },
+        [],
+    );
 
     return (
         <div className={styles.story}>
@@ -43,21 +46,29 @@ export function Default() {
                 <MapContainer className={narrow ? styles.narrowMap : styles.map} />
                 <MapBounds
                     bounds={bounds}
-                    padding={{ top: 40, bottom: 10, left: 10, right: 10 }}
+                    padding={{
+                        top: 40, bottom: 10, left: 10, right: 10,
+                    }}
                     duration={1000}
                 />
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setBounds(nepalBounds)}>
+                <StoryButton
+                    name={nepalBounds}
+                    onClick={setBounds}
+                >
                     Nepal
-                </button>
+                </StoryButton>
                 <button type="button" onClick={flyTwice}>
                     Kathmandu then Nepal
                 </button>
-                <button type="button" onClick={() => setNarrow((value) => !value)}>
+                <StoryButton
+                    name={!narrow}
+                    onClick={setNarrow}
+                >
                     Toggle narrow
-                </button>
+                </StoryButton>
             </div>
         </div>
     );
@@ -84,9 +95,12 @@ export function HiddenContainer() {
                 <MapStatus read={read} />
             </Map>
             <div className={styles.controls}>
-                <button type="button" onClick={() => setShown(true)}>
+                <StoryButton
+                    name
+                    onClick={setShown}
+                >
                     Show
-                </button>
+                </StoryButton>
             </div>
         </div>
     );

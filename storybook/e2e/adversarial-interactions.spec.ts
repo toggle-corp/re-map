@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import {
     test,
     expect,
@@ -12,7 +13,6 @@ import {
     readStatus,
     waitForMapIdle,
 } from './fixtures';
-import type { Page } from '@playwright/test';
 
 const overlapStory = 'adversarial-overlapping-layers--default';
 // Point 1 of points.geo.json, inside Kaski (35)
@@ -97,7 +97,8 @@ test.fail('leaving the map canvas ends the hover', async ({ page }) => {
     await expect(events(page)).toHaveText('enter fill: Dolpa\nleave fill');
 });
 
-// Known bug: an interactive layer that failed to be added makes every query, and so every click, return nothing
+// Known bug: an interactive layer that failed to be added makes every query,
+// and so every click, return nothing
 test.fail('a layer that could not be added does not block clicks on other layers', async ({ page }) => {
     await openStory(page, 'adversarial-overlapping-layers--missing-beneath');
 

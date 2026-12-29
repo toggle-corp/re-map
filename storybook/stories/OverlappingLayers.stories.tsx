@@ -89,6 +89,12 @@ export function Default() {
     );
     const handleRegionLeave = useCallback(() => log('leave fill'), [log]);
     const handlePointLeave = useCallback(() => log('leave point'), [log]);
+    const handlePointsStopChange = useCallback(
+        (event: React.ChangeEvent<HTMLInputElement>) => {
+            setPointsStop(event.target.checked);
+        },
+        [],
+    );
 
     return (
         <div className={styles.story}>
@@ -141,7 +147,7 @@ export function Default() {
                     <input
                         type="checkbox"
                         checked={pointsStop}
-                        onChange={(event) => setPointsStop(event.target.checked)}
+                        onChange={handlePointsStopChange}
                     />
                     Points stop propagation
                 </label>

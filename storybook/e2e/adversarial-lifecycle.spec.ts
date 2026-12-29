@@ -101,8 +101,7 @@ test('unmounting the map with an open popup, an image and feature state', async 
     await expect(events(page)).toContainText('loaded: pin-url\nclick: Mustang');
 });
 
-// Known bug: map.remove() closes the popup, which calls onHide although the user did not close it
-test.fail('unmounting the map does not call the popup onHide', async ({ page }) => {
+test('unmounting the map does not call the popup onHide', async ({ page }) => {
     await openStory(page, unmountStory);
     await clickAt(page, dolpa);
     await expect(page.locator('.mapboxgl-popup')).toHaveText(/Dolpa/);

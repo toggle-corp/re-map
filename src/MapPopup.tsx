@@ -25,7 +25,7 @@ interface Props {
 }
 
 function MapPopup(props: Props): ReactPortal {
-    const { map } = useContext(MapChildContext);
+    const { map, isMapDestroyed } = useContext(MapChildContext);
     const {
         children,
         coordinates,
@@ -72,9 +72,9 @@ function MapPopup(props: Props): ReactPortal {
                 popup.trackPointer();
             }
 
-            // NOTE: listener is removed before cleanup, so this only fires when the user closes it
+            // NOTE: removing the map also closes the popup, only report closes by the user
             const handleClose = () => {
-                if (onHideRef.current) {
+                if (onHideRef.current && !isMapDestroyed()) {
                     onHideRef.current();
                 }
             };
@@ -93,7 +93,7 @@ function MapPopup(props: Props): ReactPortal {
                 popupRef.current = null;
             };
         },
-        [map, hidden, initialPopupOptions, initialTrackPointer, div],
+        [map, hidden, initialPopupOptions, initialTrackPointer, div, isMapDestroyed],
     );
 
     // Handle coordinates change

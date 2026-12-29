@@ -34,8 +34,8 @@
     "peerDependencies": {
         "@types/geojson": "^7946.0.0",
         "mapbox-gl": "^3.7.0",
-        "react": "^17.0.2",
-        "react-dom": "^17.0.2"
+        "react": "^17.0.2 || ^18.0.0 || ^19.0.0",
+        "react-dom": "^17.0.2 || ^18.0.0 || ^19.0.0"
     },
     "devDependencies": {
         "@babel/core": "^7.22.8",

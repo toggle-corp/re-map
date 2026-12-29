@@ -18,6 +18,8 @@ import { MapChildContext } from './context';
 
 const UNSUPPORTED_BROWSER = !mapboxgl.supported();
 
+type MapStyle = NonNullable<mapboxgl.MapOptions['style']>;
+
 interface LastInLayer {
     id: string | number | undefined;
     layerName: string;
@@ -55,7 +57,7 @@ function getLayersForSources(sources: Sources) {
 }
 
 // NOTE: an inline style object is a new object on every render
-function isSameStyle(a: mapboxgl.MapOptions['style'], b: mapboxgl.MapOptions['style']) {
+function isSameStyle(a: MapStyle | undefined, b: MapStyle) {
     return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 
@@ -82,7 +84,7 @@ function noop() {}
 type Pos = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
 
 interface Props {
-    mapStyle: mapboxgl.MapOptions['style'];
+    mapStyle: MapStyle;
     mapOptions: Omit<mapboxgl.MapOptions, 'style' | 'container'>;
 
     scaleControlShown: boolean;
@@ -126,7 +128,7 @@ function Map(props: Props) {
     const [initialScaleControlPosition] = useState(scaleControlPosition);
     const [initialScaleControlShown] = useState(scaleControlShown);
 
-    const [mapStyle, setMapStyle] = useState<mapboxgl.MapOptions['style']>(undefined);
+    const [mapStyle, setMapStyle] = useState<MapStyle | undefined>(undefined);
     const [loaded, setLoaded] = useState<boolean>(false);
 
     const boundsRef = useRef<mapboxgl.LngLatBoundsLike | undefined>();
@@ -138,7 +140,7 @@ function Map(props: Props) {
     const mapDestroyedRef = useRef(false);
     const sourcesRef = useRef<Sources>({});
     const mapRef = useRef<mapboxgl.Map | undefined>(undefined);
-    const appliedMapStyleRef = useRef<mapboxgl.MapOptions['style']>(undefined);
+    const appliedMapStyleRef = useRef<MapStyle | undefined>(undefined);
     const mapContainerRef = useRef<HTMLDivElement>(null);
 
     const setBounds = useCallback(
@@ -172,8 +174,7 @@ function Map(props: Props) {
 
             const mapboxglMap = new mapboxgl.Map({
                 container: mapContainer,
-                // NOTE: v3 loads the Mapbox Standard style when style is unset
-                style: initialMapStyle ?? { version: 8, sources: {}, layers: [] },
+                style: initialMapStyle,
                 preserveDrawingBuffer: true,
                 ...initialMapOptions,
             });
@@ -529,7 +530,7 @@ function Map(props: Props) {
     useEffect(
         () => {
             const { current: map } = mapRef;
-            if (UNSUPPORTED_BROWSER || !map || !mapStyleFromProps) {
+            if (UNSUPPORTED_BROWSER || !map) {
                 return noop;
             }
             if (initialDebug) {

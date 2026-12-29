@@ -1,5 +1,5 @@
 # dependencies
-/node_modules
+node_modules
 
 # testing
 /coverage
@@ -21,3 +21,8 @@ yarn-error.log*
 *.tmp
 *.bak
 *.swp
+
+# storybook and e2e
+storybook-static
+test-results
+playwright-report

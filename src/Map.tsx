@@ -527,9 +527,6 @@ function Map(props: Props) {
             if (UNSUPPORTED_BROWSER || !map || !mapStyleFromProps) {
                 return noop;
             }
-            sourcesRef.current = {};
-            lastIn.current = undefined;
-
             if (initialDebug) {
                 // eslint-disable-next-line no-console
                 console.warn(`Setting map style ${mapStyleFromProps}`);
@@ -538,6 +535,8 @@ function Map(props: Props) {
             // NOTE: setting the style the map was created with would rebuild it
             // and drop options like config
             if (appliedMapStyleRef.current !== mapStyleFromProps) {
+                sourcesRef.current = {};
+                lastIn.current = undefined;
                 // NOTE: setStyle unloads the current style, so children must not
                 // touch the map until the new one loads
                 setMapStyle(undefined);

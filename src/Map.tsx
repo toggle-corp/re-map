@@ -54,6 +54,11 @@ function getLayersForSources(sources: Sources) {
     return layers.flat();
 }
 
+// NOTE: an inline style object is a new object on every render
+function isSameStyle(a: mapboxgl.MapOptions['style'], b: mapboxgl.MapOptions['style']) {
+    return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
 function setHoveredState(map: mapboxgl.Map, feature: LastInLayer, hovered: boolean) {
     // NOTE: feature state can only be set on features with an id
     if (feature.id === undefined) {
@@ -534,7 +539,7 @@ function Map(props: Props) {
 
             // NOTE: setting the style the map was created with would rebuild it
             // and drop options like config
-            if (appliedMapStyleRef.current !== mapStyleFromProps) {
+            if (!isSameStyle(appliedMapStyleRef.current, mapStyleFromProps)) {
                 sourcesRef.current = {};
                 lastIn.current = undefined;
                 // NOTE: setStyle unloads the current style, so children must not

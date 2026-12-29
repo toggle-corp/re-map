@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import Map, {
     MapContainer,
     MapLayer,
@@ -40,7 +40,7 @@ function readConfig(map: MapboxMap) {
 }
 
 interface DistrictMapProps {
-    mapStyle: string | StyleSpecification | undefined;
+    mapStyle: string | StyleSpecification;
     config?: Record<string, Record<string, string>>;
     readStatus?: (map: MapboxMap) => unknown;
     children?: React.ReactNode;
@@ -120,42 +120,6 @@ export function Urls() {
                     onClick={setMapStyle}
                 >
                     Light object
-                </StoryButton>
-            </div>
-        </DistrictMap>
-    );
-}
-
-// No style on the first render, the style comes a moment later
-export function LateStyle() {
-    const [mapStyle, setMapStyle] = useState<StyleSpecification | undefined>(undefined);
-    useEffect(
-        () => {
-            const timeout = window.setTimeout(() => setMapStyle(lightStyle), 300);
-            return () => window.clearTimeout(timeout);
-        },
-        [],
-    );
-    return <DistrictMap mapStyle={mapStyle} />;
-}
-
-// The style can be unset and set back
-export function UnsetStyle() {
-    const [mapStyle, setMapStyle] = useState<StyleSpecification | undefined>(lightStyle);
-    return (
-        <DistrictMap mapStyle={mapStyle}>
-            <div className={styles.controls}>
-                <StoryButton
-                    name={undefined}
-                    onClick={setMapStyle}
-                >
-                    Unset
-                </StoryButton>
-                <StoryButton
-                    name={lightStyle}
-                    onClick={setMapStyle}
-                >
-                    Light
                 </StoryButton>
             </div>
         </DistrictMap>

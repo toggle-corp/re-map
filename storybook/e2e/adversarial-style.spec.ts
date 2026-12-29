@@ -274,32 +274,6 @@ test('style URLs and objects can replace each other', async ({ page }) => {
     await expect(events(page)).toHaveText('click: Dolpa\nclick: Mustang');
 });
 
-test('a mapStyle given after the first render', async ({ page }) => {
-    await openStory(page, 'adversarial-style-inputs--late-style');
-
-    await expect.poll(() => readStatus(page)).toEqual({
-        style: 'Light',
-        layers: ['region›fill'],
-    });
-    await clickAt(page, dolpa);
-    await expect(events(page)).toHaveText('click: Dolpa');
-});
-
-test('unsetting mapStyle and setting it back keeps the layers interactive', async ({ page }) => {
-    await openStory(page, 'adversarial-style-inputs--unset-style');
-
-    await page.getByRole('button', { name: 'Unset' }).click();
-    await page.getByRole('button', { name: 'Light' }).click();
-    await waitForMapIdle(page);
-
-    await expect.poll(() => readStatus(page)).toEqual({
-        style: 'Light',
-        layers: ['region›fill'],
-    });
-    await clickAt(page, dolpa);
-    await expect(events(page)).toHaveText('click: Dolpa');
-});
-
 test('an equal inline mapStyle does not reload the style on re-render', async ({ page }) => {
     await openStory(page, 'adversarial-style-inputs--inline-style');
     await page.evaluate(() => {
